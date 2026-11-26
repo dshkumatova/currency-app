@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Курсы валют ЦБ РФ</title>
+    <style>
+        body { font-family: sans-serif; max-width: 1000px; margin: 20px auto; }
+        table { border-collapse: collapse; margin-top: 10px; }
+        td, th { border: 1px solid #999; padding: 4px 10px; text-align: right; }
+        select { min-width: 320px; }
+        .up { color: #b00; }
+        .down { color: #070; }
+    </style>
+</head>
+<body>
+    <h1>Курсы валют по данным ЦБ РФ</h1>
+    <form method="get">
+        <label>Валюты (можно выбрать несколько с Ctrl):</label><br>
+        <select name="code" multiple size="6">
+            {% for code, name in currencies.items() %}
+            <option value="{{ code }}" {% if code in codes %}selected{% endif %}>{{ code }} - {{ name }}</option>
+            {% endfor %}
+        </select><br><br>
+        <label>Период, дней: <input type="number" name="days" value="{{ days }}" min="7" max="365"></label>
+        <button type="submit">Показать</button>
+    </form>
+    {% if table is not none %}
+    <p>Получено курсов за {{ points }} дн. (в выходные и праздники ЦБ курс не устанавливает).</p>
+    <img src="/chart.png?{{ request.query_string.decode() }}" alt="График">
+    <table>
+        <tr>{% for col in table.columns %}<th>{{ col }}</th>{% endfor %}</tr>
+        {% for row in table.itertuples(index=False) %}
+        <tr>
+            {% for value in row %}
+            <td{% if loop.index == 4 %} class="{{ 'up' if value > 0 else 'down' }}"{% endif %}>{{ value }}</td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </table>
+    <p><a href="/data.csv?{{ request.query_string.decode() }}">Скачать данные в CSV</a> |
+       <a href="/api/rates?{{ request.query_string.decode() }}">JSON API</a></p>
+    {% else %}
+    <p>Не удалось получить данные.</p>
+    {% endif %}
+</body>
+</html>
